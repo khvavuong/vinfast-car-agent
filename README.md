@@ -21,11 +21,11 @@ This repository contains the foundational skeleton for an AI Agent Chatbot using
    ```
 2. Install dependencies:
    ```bash
-   pip install -r requirements.txt
+   pip install -e .
    ```
 3. Set environment variables:
    Copy `.env.example` to `.env` and fill in your API keys (e.g., OPENAI_API_KEY).
 4. Run the chatbot:
    ```bash
-   python main.py
+   langgraph dev
    ```
