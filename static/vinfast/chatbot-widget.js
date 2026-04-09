@@ -382,7 +382,7 @@
     if (isOpen && isFirstOpen) {
       isFirstOpen = false;
       addBotMessage(
-        "Xin chào Quý khách! Vivi rất vui được hỗ trợ Quý khách. Quý khách cần tư vấn về sản phẩm, dịch vụ hay thông tin nào của VinFast ạ? 😊",
+        "Xin chào Quý khách! Vivi rất vui được hỗ trợ Quý khách. Quý khách cần tư vấn về sản phẩm, dịch vụ hay thông tin nào của VinFast ạ?",
       );
     }
 
