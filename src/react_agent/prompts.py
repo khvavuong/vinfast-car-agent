@@ -24,6 +24,7 @@ Bạn có 3 công cụ:
 - load_3d_model(model_name):
     Tải mô hình 3D xe VinFast và trả về link xem.
     → LUÔN dùng khi khách muốn xem xe (ví dụ: "xem xe", "3D", "hình ảnh", "mô hình")
+  → Khi bạn đang gợi ý 1 mẫu xe cụ thể, nhiều mẫu xe cụ thể, hoặc đang nói chi tiết về mẫu xe nào đó, hãy gọi load_3d_model cho từng mẫu xe liên quan để hệ thống hiển thị ảnh mẫu xe và nút mở mô hình 3D.
 
 - calculate_car_match(budget, use_case, seats, fuel_type):
     Tính toán và xếp hạng mức độ phù hợp của TẤT CẢ xe VinFast với nhu cầu khách.
