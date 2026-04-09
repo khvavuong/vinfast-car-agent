@@ -663,14 +663,6 @@
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     html = html.replace(/`(.+?)`/g, "<code>$1</code>");
     html = html.replace(/\n/g, "<br>");
-    /* Inline contact button – replace marker */
-    html = html.replace(
-      /\[LIÊN HỆ TƯ VẤN VIÊN\]/g,
-      '<a class="vf-contact-btn" href="https://github.com/khvavuong" target="_blank" rel="noopener">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">' +
-      '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
-      "Liên hệ tư vấn viên</a>",
-    );
     return html;
   }
 
