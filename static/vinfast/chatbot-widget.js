@@ -118,19 +118,40 @@
 .vf-3d-fs-ctrl.active{background:#4A7BF7;border-color:#4A7BF7;color:#fff}
 
 /* Quick actions */
-.vf-quick-actions{display:flex;justify-content:flex-end;padding:0 16px 4px;background:#f9f9f9}
-.vf-quick-btn{background:none;border:none;cursor:pointer;color:#4A7BF7;font-size:18px;padding:4px;transition:color .2s}
-.vf-quick-btn:hover{color:#2a5bd7}
+.vf-quick-actions{display:flex;justify-content:flex-end;align-items:center;padding:0 12px 12px;background:#f9f9f9}
+.vf-quick-feed-wrap{display:inline-flex;align-items:stretch;border-radius:24px;border:1px solid #d9dce4;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all .3s}
+.vf-quick-btn{background:none;border:none;color:#2f5fd6;font-size:22px;line-height:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;transition:background .2s;flex-shrink:0}
+.vf-quick-btn:hover{background:#f0f4ff}
+.vf-quick-btn.active{background:#e8efff}
+.vf-quick-menu{display:flex;align-items:center;gap:12px;max-width:0;opacity:0;overflow:hidden;transition:max-width .4s cubic-bezier(.2,.7,.2,1),opacity .3s ease;pointer-events:none}
+.vf-quick-menu.open{max-width:280px;opacity:1;margin-left:4px;pointer-events:auto}
+.vf-quick-hint{font-size:12px;color:#2f5fd6;line-height:1.3;white-space:nowrap;margin-right:2px}
+.vf-quick-menu-btn{background:#fff;border:1px solid #d9dce4;border-radius:18px;color:#2f5fd6;font-size:13px;font-weight:600;padding:6px 16px;cursor:pointer;white-space:nowrap;transition:all .2s;box-shadow:0 2px 6px rgba(47,95,214,.08)}
+.vf-quick-menu-btn:hover{background:#f8faff;border-color:#b5c5ee}
+.vf-quick-menu-btn:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(47,95,214,.1)}
 
-/* Suggestion chips */
-.vf-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;max-width:100%}
-.vf-chip{background:#f0f4ff;border:1px solid #d0dcf5;border-radius:16px;padding:5px 12px;font-size:12px;color:#4A7BF7;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:inherit;line-height:1.4}
-.vf-chip:hover{background:#4A7BF7;color:#fff;border-color:#4A7BF7}
-
-/* Contact advisor button (inline in bot message) */
-.vf-contact-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#4A7BF7,#2a5bd7);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;box-shadow:0 2px 8px rgba(74,123,247,0.3);margin-top:8px;text-decoration:none}
-.vf-contact-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(74,123,247,0.4)}
-.vf-contact-btn svg{width:14px;height:14px;flex-shrink:0;vertical-align:middle}
+/* Feedback panel */
+.vf-feedback-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.5);z-index:10002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease}
+.vf-feedback-panel.open{opacity:1;visibility:visible;pointer-events:auto}
+.vf-feedback-card{width:100%;background:#fff;border-radius:24px;position:relative;padding:32px 24px 24px;box-shadow:0 18px 40px rgba(0,0,0,0.22);transform:translateY(44px);opacity:0;transition:transform .35s cubic-bezier(.16,.84,.24,1),opacity .25s ease}
+.vf-feedback-panel.open .vf-feedback-card{transform:translateY(0);opacity:1}
+.vf-feedback-close{position:absolute;top:16px;right:18px;border:none;background:none;color:#000;font-size:24px;cursor:pointer;line-height:1;transition:opacity .2s}
+.vf-feedback-close:hover{opacity:.6}
+.vf-feedback-title{font-size:22px;font-weight:700;color:#333;text-align:center;margin:0 0 10px}
+.vf-feedback-sub{font-size:14px;color:#888;text-align:center;margin-bottom:20px}
+.vf-feedback-stars{display:flex;justify-content:center;gap:12px;margin:10px 0 24px}
+.vf-feedback-star{border:none;background:transparent;font-size:46px;line-height:1;color:#cfd4db;cursor:pointer;transition:transform .15s,color .2s}
+.vf-feedback-star:hover{transform:translateY(-3px)}
+.vf-feedback-star.active{color:#f4c430}
+.vf-feedback-text{width:100%;min-height:120px;border:1px solid #d9dce4;border-radius:12px;padding:16px;font-size:15px;font-family:inherit;resize:none;outline:none;color:#333;box-sizing:border-box}
+.vf-feedback-text::placeholder{color:#aab2bd}
+.vf-feedback-text:focus{border-color:#4A7BF7;box-shadow:0 0 0 3px rgba(74,123,247,0.1)}
+.vf-feedback-submit{width:100%;margin-top:20px;border:none;border-radius:16px;background:#e9ecef;color:#9aa0aa;font-size:16px;font-weight:600;padding:16px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.vf-feedback-submit:not(:disabled){background:#f0f4ff;color:#4A7BF7}
+.vf-feedback-submit:not(:disabled):hover{background:#e0ebff}
+.vf-feedback-submit:disabled{cursor:default;opacity:0.8}
+.vf-feedback-status{min-height:18px;margin-top:10px;text-align:center;font-size:13px;color:#3c67d8}
+.vf-feedback-status.error{color:#d74444}
 
 /* Input area */
 .vf-chat-input-area{display:flex;align-items:center;padding:12px 16px;border-top:1px solid #e8e8e8;background:#fff;gap:10px;flex-shrink:0}
@@ -145,9 +166,26 @@
 .vf-chat-footer a{color:#4A7BF7;text-decoration:none;font-weight:500}
 .vf-chat-footer a:hover{text-decoration:underline}
 
+/* Suggestion Chips */
+.vf-suggestion-chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;margin-left:42px}
+.vf-chip{background:#f0f4ff;border:1px solid #d0dcf5;color:#4A7BF7;border-radius:18px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:inherit}
+.vf-chip:hover{background:#e0ebff;border-color:#4A7BF7}
+
+/* Contact button (inline in bot bubble) */
+.vf-contact-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#4A7BF7,#2a5bd7);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;box-shadow:0 2px 8px rgba(74,123,247,0.3);margin-top:8px;text-decoration:none}
+.vf-contact-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(74,123,247,0.4)}
+.vf-contact-btn svg{width:14px;height:14px;flex-shrink:0;vertical-align:middle}
+
 /* Responsive */
 @media(max-width:480px){
   .vf-chatbot{width:calc(100vw - 20px);height:calc(100vh - 120px);bottom:80px;right:10px}
+  .vf-quick-actions{padding:0 10px 10px}
+  .vf-quick-menu.open{max-width:270px}
+  .vf-quick-hint{font-size:11px}
+  .vf-quick-menu-btn{padding:5px 12px;font-size:12px}
+  .vf-feedback-title{font-size:20px}
+  .vf-feedback-sub{font-size:13px}
+  .vf-feedback-submit{font-size:15px}
 }
   `;
   document.head.appendChild(style);
@@ -231,7 +269,31 @@
     '<div class="vf-chat-messages" id="vfChatMessages"></div>',
     "<!-- Quick actions -->",
     '<div class="vf-quick-actions">',
-    '  <button class="vf-quick-btn" title="Tùy chọn">«</button>',
+    '  <div class="vf-quick-feed-wrap">',
+    '    <button class="vf-quick-btn" id="vfQuickToggle" title="Tùy chọn">»</button>',
+    '    <div class="vf-quick-menu" id="vfQuickMenu">',
+    '      <span class="vf-quick-hint">Trải nghiệm của bạn<br>thế nào?</span>',
+    '      <button class="vf-quick-menu-btn" id="vfOpenFeedback" title="Đánh giá">Đánh giá</button>',
+    "    </div>",
+    "  </div>",
+    "</div>",
+    "<!-- Feedback panel -->",
+    '<div class="vf-feedback-panel" id="vfFeedbackPanel">',
+    '  <div class="vf-feedback-card">',
+    '    <button class="vf-feedback-close" id="vfFeedbackClose" title="Đóng">×</button>',
+    '    <h3 class="vf-feedback-title">Đánh giá trải nghiệm</h3>',
+    '    <p class="vf-feedback-sub">Hãy cho biết trải nghiệm của bạn nhé!</p>',
+    '    <div class="vf-feedback-stars" id="vfFeedbackStars">',
+    '      <button class="vf-feedback-star" type="button" data-star="1" title="1 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="2" title="2 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="3" title="3 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="4" title="4 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="5" title="5 sao">★</button>',
+    "    </div>",
+    '    <textarea class="vf-feedback-text" id="vfFeedbackText" placeholder="Nhập góp ý..."></textarea>',
+    '    <button class="vf-feedback-submit" id="vfFeedbackSubmit" type="button" disabled>Gửi phản hồi</button>',
+    '    <p class="vf-feedback-status" id="vfFeedbackStatus"></p>',
+    "  </div>",
     "</div>",
     "<!-- Input -->",
     '<div class="vf-chat-input-area">',
@@ -253,6 +315,16 @@
   var inputEl = document.getElementById("vfChatInput");
   var sendBtn = document.getElementById("vfChatSend");
   var minimizeBtn = document.getElementById("vfChatMinimize");
+  var quickActionsEl = chatEl.querySelector(".vf-quick-actions");
+  var quickToggleBtn = document.getElementById("vfQuickToggle");
+  var quickMenuEl = document.getElementById("vfQuickMenu");
+  var openFeedbackBtn = document.getElementById("vfOpenFeedback");
+  var feedbackPanelEl = document.getElementById("vfFeedbackPanel");
+  var feedbackCloseBtn = document.getElementById("vfFeedbackClose");
+  var feedbackStarsEl = document.getElementById("vfFeedbackStars");
+  var feedbackTextEl = document.getElementById("vfFeedbackText");
+  var feedbackSubmitBtn = document.getElementById("vfFeedbackSubmit");
+  var feedbackStatusEl = document.getElementById("vfFeedbackStatus");
 
   /* ── STATE ── */
   var userId =
@@ -261,6 +333,8 @@
   var isFirstOpen = true;
   var isSending = false;
   var threadId = null;
+  var selectedStars = 0;
+  var isSubmittingFeedback = false;
 
   /* ── 3D STATE ── */
   var glbCardCounter = 0;
@@ -274,6 +348,11 @@
     isOpen = forceState !== undefined ? forceState : !isOpen;
     chatEl.classList.toggle("open", isOpen);
     overlay.classList.toggle("open", isOpen);
+
+    if (!isOpen) {
+      toggleQuickMenu(false);
+      closeFeedbackPanel();
+    }
 
     if (isOpen && isFirstOpen) {
       isFirstOpen = false;
@@ -296,6 +375,110 @@
   minimizeBtn.addEventListener("click", function () {
     toggleChat(false);
   });
+
+  function toggleQuickMenu(forceState) {
+    var nextState =
+      forceState !== undefined
+        ? forceState
+        : !quickMenuEl.classList.contains("open");
+    quickMenuEl.classList.toggle("open", nextState);
+    quickToggleBtn.classList.toggle("active", nextState);
+  }
+
+  function setFeedbackStatus(msg, isError) {
+    feedbackStatusEl.textContent = msg || "";
+    feedbackStatusEl.classList.toggle("error", !!isError);
+  }
+
+  function updateSubmitState() {
+    var hasStars = selectedStars >= 1 && selectedStars <= 5;
+    var hasText = feedbackTextEl.value.trim().length > 0;
+    feedbackSubmitBtn.disabled = !(hasStars && hasText);
+  }
+
+  function setSelectedStars(value) {
+    selectedStars = value;
+    var stars = feedbackStarsEl.querySelectorAll(".vf-feedback-star");
+    for (var i = 0; i < stars.length; i++) {
+      var n = Number(stars[i].dataset.star);
+      stars[i].classList.toggle("active", n <= value);
+    }
+    updateSubmitState();
+  }
+
+  function resetFeedbackForm() {
+    setSelectedStars(0);
+    feedbackTextEl.value = "";
+    setFeedbackStatus("", false);
+    updateSubmitState();
+  }
+
+  function openFeedbackPanel() {
+    feedbackPanelEl.classList.add("open");
+    setFeedbackStatus("", false);
+    setTimeout(function () {
+      feedbackTextEl.focus();
+    }, 30);
+  }
+
+  function closeFeedbackPanel() {
+    feedbackPanelEl.classList.remove("open");
+    setFeedbackStatus("", false);
+  }
+
+  async function submitFeedback() {
+    if (isSubmittingFeedback) return;
+
+    var uid = userId;
+    var comment = feedbackTextEl.value.trim();
+
+    if (selectedStars < 1 || selectedStars > 5) {
+      setFeedbackStatus("Vui lòng chọn số sao đánh giá.", true);
+      return;
+    }
+    if (!comment) {
+      setFeedbackStatus("Vui lòng nhập phản hồi.", true);
+      feedbackTextEl.focus();
+      return;
+    }
+
+    isSubmittingFeedback = true;
+    feedbackSubmitBtn.disabled = true;
+    setFeedbackStatus("Đang gửi phản hồi...", false);
+
+    try {
+      var res = await fetch(API_BASE + "/feedbacks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: uid,
+          stars: selectedStars,
+          feedback: comment,
+          thread_id: threadId,
+        }),
+      });
+
+      if (!res.ok) {
+        var errMsg = "Gửi phản hồi thất bại (" + res.status + ")";
+        try {
+          var errJson = await res.json();
+          if (errJson && errJson.error) errMsg = errJson.error;
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
+
+      setFeedbackStatus("Đã gửi phản hồi. Cảm ơn bạn!", false);
+      setTimeout(function () {
+        closeFeedbackPanel();
+        resetFeedbackForm();
+      }, 700);
+    } catch (err) {
+      setFeedbackStatus(err.message || "Không thể gửi phản hồi.", true);
+    }
+
+    isSubmittingFeedback = false;
+    feedbackSubmitBtn.disabled = false;
+  }
 
   /* ================================================================
    *  LANGGRAPH API – Thread + Streaming
@@ -527,43 +710,6 @@
   function removeTyping() {
     var el = document.getElementById("vfTyping");
     if (el) el.remove();
-  }
-
-  /* ── Suggestion chips after bot response ── */
-  var _SUGGESTION_SETS = [
-    ["So sánh xe khác", "Tính phù hợp cho tôi", "Xem thông số chi tiết"],
-    ["Xe đi đô thị", "Xe gia đình 7 chỗ", "Xe cao cấp"],
-    ["Ưu nhược điểm", "Chi phí vận hành", "Xe điện hay xăng?"],
-  ];
-  var _chipSetIndex = 0;
-
-  function removeSuggestionChips() {
-    var old = messagesEl.querySelectorAll(".vf-suggestions");
-    for (var i = 0; i < old.length; i++) old[i].remove();
-  }
-
-  function showSuggestionChips() {
-    removeSuggestionChips();
-    var chips = _SUGGESTION_SETS[_chipSetIndex % _SUGGESTION_SETS.length];
-    _chipSetIndex++;
-
-    var wrap = document.createElement("div");
-    wrap.className = "vf-suggestions";
-    for (var i = 0; i < chips.length; i++) {
-      (function (label) {
-        var btn = document.createElement("button");
-        btn.className = "vf-chip";
-        btn.textContent = label;
-        btn.addEventListener("click", function () {
-          removeSuggestionChips();
-          inputEl.value = label;
-          sendMessage();
-        });
-        wrap.appendChild(btn);
-      })(chips[i]);
-    }
-    messagesEl.appendChild(wrap);
-    scrollToBottom();
   }
 
   function showToolCallBadge(parentEl, toolName) {
@@ -1114,6 +1260,51 @@
   }
 
   /* ================================================================
+   *  SUGGESTION CHIPS
+   * ================================================================ */
+  var _SUGGESTION_SETS = [
+    [
+      "Tư vấn xe cho gia đình",
+      "Xe đi đô thị dưới 400 triệu",
+      "So sánh VF 3 và VF 9",
+    ],
+    ["Xe cao cấp 7 chỗ", "Xem xe VF 9 3D", "Xe tiết kiệm chi phí"],
+    ["Xe xăng hay xe điện?", "Ưu nhược điểm VF 3", "Xe cho người mới lái"],
+  ];
+  var _chipSetIndex = 0;
+
+  function removeSuggestionChips() {
+    var existing = messagesEl.querySelector(".vf-suggestion-chips");
+    if (existing) existing.remove();
+  }
+
+  function showSuggestionChips() {
+    removeSuggestionChips();
+    var chips = _SUGGESTION_SETS[_chipSetIndex % _SUGGESTION_SETS.length];
+    _chipSetIndex++;
+
+    var wrap = document.createElement("div");
+    wrap.className = "vf-suggestion-chips";
+    for (var i = 0; i < chips.length; i++) {
+      var btn = document.createElement("button");
+      btn.className = "vf-chip";
+      btn.textContent = chips[i];
+      btn.addEventListener(
+        "click",
+        (function (text) {
+          return function () {
+            inputEl.value = text;
+            sendMessage();
+          };
+        })(chips[i]),
+      );
+      wrap.appendChild(btn);
+    }
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  /* ================================================================
    *  SEND MESSAGE – main flow (LangGraph streaming)
    * ================================================================ */
   async function sendMessage() {
@@ -1179,6 +1370,45 @@
   }
 
   /* ── EVENT LISTENERS ── */
+  quickToggleBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    toggleQuickMenu();
+  });
+
+  openFeedbackBtn.addEventListener("click", function () {
+    toggleQuickMenu(false);
+    openFeedbackPanel();
+  });
+
+  feedbackCloseBtn.addEventListener("click", closeFeedbackPanel);
+
+  feedbackPanelEl.addEventListener("click", function (e) {
+    if (e.target === feedbackPanelEl) closeFeedbackPanel();
+  });
+
+  feedbackStarsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-star]");
+    if (!btn) return;
+    setSelectedStars(Number(btn.dataset.star));
+  });
+
+  feedbackTextEl.addEventListener("input", updateSubmitState);
+
+  feedbackSubmitBtn.addEventListener("click", submitFeedback);
+
+  feedbackTextEl.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      submitFeedback();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!quickActionsEl.contains(e.target)) {
+      toggleQuickMenu(false);
+    }
+  });
+
   sendBtn.addEventListener("click", sendMessage);
   inputEl.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) {
