@@ -99,17 +99,17 @@
 ## 5. ROI 3 kịch bản
 
 ### Giả định chung
-- Chi phí mỗi cuộc hội thoại AI: ~5.000 VNĐ (~$0.003–0.01 inference + hosting share)
-- Chi phí mỗi cuộc tư vấn bằng nhân viên sale: ~50.000 VNĐ (15 phút × lương nhân viên)
-- Số lượt hỏi mua xe trên website VinFast: ước tính ~5.000 lượt/tháng
+- Chi phí mỗi cuộc hội thoại AI: ~500 VNĐ (~$0.01–0.02 inference API + cloud hosting/database)
+- Chi phí mỗi cuộc tư vấn bằng nhân viên sale: ~20.000 VNĐ (5–10 phút support ban đầu)
+- Số lượt hỏi mua xe/tư vấn trên website VinFast: ước tính ~5.000 lượt/tháng
 
 |   | Conservative | Realistic | Optimistic |
 |---|-------------|-----------|------------|
-| **Giả định** | 20% khách dùng AI, 50% hài lòng | 40% khách dùng AI, 70% hài lòng | 60% khách dùng AI, 85% hài lòng |
+| **Giả định** | 20% khách dùng AI, hỗ trợ thay sales 20% | 40% khách dùng AI, hỗ trợ thay sales 40% | 60% khách dùng AI, hỗ trợ thay sales 60% |
 | **Lượt AI/tháng** | 1.000 | 2.000 | 3.000 |
-| **Chi phí AI** | 5 triệu VNĐ/tháng | 10 triệu VNĐ/tháng | 15 triệu VNĐ/tháng |
-| **Giảm tải nhân viên** | 500 cuộc (25 triệu VNĐ) | 1.400 cuộc (70 triệu VNĐ) | 2.550 cuộc (127 triệu VNĐ) |
-| **Net benefit** | **+20 triệu/tháng** | **+60 triệu/tháng** | **+112 triệu/tháng** |
+| **Chi phí AI** | 500.000 VNĐ/tháng | 1.000.000 VNĐ/tháng | 1.500.000 VNĐ/tháng |
+| **Giảm tải nhân viên** | 200 cuộc (4 triệu VNĐ) | 800 cuộc (16 triệu VNĐ) | 1.800 cuộc (36 triệu VNĐ) |
+| **Net benefit** | **+3.5 triệu/tháng** | **+15 triệu/tháng** | **+34.5 triệu/tháng** |
 | **Bonus** | — | Tăng tỷ lệ đặt lịch lái thử 10% | Data nhu cầu khách hàng → cải thiện marketing targeting |
 
 ### Kill criteria
