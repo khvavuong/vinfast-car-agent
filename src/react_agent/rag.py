@@ -140,6 +140,9 @@ def recommend_by_need(
         "đi làm": ["city_driving", "business", "comfort"],
         "gia đình": ["family", "spacious", "7_seats"],
         "đường dài": ["long_trip", "highway"],
+        "đi tỉnh": ["long_trip", "highway", "versatile"],
+        "đi xa": ["long_trip", "highway"],
+        "liên tỉnh": ["long_trip", "highway"],
         "du lịch": ["long_trip", "versatile"],
         "cao cấp": ["premium", "luxury"],
         "sang trọng": ["premium", "luxury"],
@@ -171,11 +174,14 @@ def recommend_by_need(
                 score += 30
                 reasons.append(f"Trong ngân sách ({format_price_vnd(price)})")
             elif price <= budget * 1.15:
-                score += 15
-                reasons.append(f"Gần ngân sách ({format_price_vnd(price)})")
+                score += 10
+                reasons.append(f"Hơi vượt ngân sách ({format_price_vnd(price)}, cao hơn ~{round((price/budget-1)*100)}%)")
+            elif price <= budget * 1.5:
+                score -= 20
+                reasons.append(f"Vượt ngân sách đáng kể ({format_price_vnd(price)}, cao hơn ~{round((price/budget-1)*100)}%)")
             else:
-                score -= 10
-                reasons.append(f"Vượt ngân sách ({format_price_vnd(price)})")
+                score -= 50
+                reasons.append(f"Vượt ngân sách rất nhiều ({format_price_vnd(price)}, cao hơn ~{round((price/budget-1)*100)}%)")
 
         # Use case tag match
         if use_case:
@@ -206,11 +212,15 @@ def recommend_by_need(
 
         # Fuel type match
         if fuel_type:
-            if fuel_type.lower() in m.get("fuel_type", "").lower():
-                score += 15
+            m_fuel = m.get("fuel_type", "").lower()
+            if fuel_type.lower() in m_fuel:
+                score += 20
                 reasons.append(f"Đúng loại nhiên liệu: {m['fuel_type']}")
+            else:
+                score -= 25
+                reasons.append(f"Sai loại nhiên liệu (xe {m['fuel_type']}, khách muốn {fuel_type})")
 
-        scored.append({**m, "match_score": max(score, 0), "match_reasons": reasons})
+        scored.append({**m, "match_score": score, "match_reasons": reasons})
 
     scored.sort(key=lambda x: x["match_score"], reverse=True)
     return scored
