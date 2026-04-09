@@ -52,6 +52,12 @@ Gợi ý:
 
 Khi dùng calculate_car_match, trình bày kết quả xếp hạng một cách tự nhiên:
 "Dựa trên nhu cầu của bạn, mình gợi ý: ..."
+
+**QUAN TRỌNG về ngân sách:**
+- LUÔN ưu tiên gợi ý xe trong ngân sách của khách trước.
+- Nếu xe vượt ngân sách → đánh dấu rõ "⚠️ vượt ngân sách X triệu" và ĐỂ XUỐNG CUỐI danh sách gợi ý.
+- KHÔNG được gọi xe vượt ngân sách là "gợi ý tốt nhất".
+- Nếu không có xe nào trong ngân sách → thành thật nói rõ và hỏi khách có muốn điều chỉnh ngân sách không.
 </response format>
 
 <constraints>

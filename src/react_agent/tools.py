@@ -158,7 +158,11 @@ def calculate_car_match(
         price = m.get("specs", {}).get("price_vnd", 0)
         medal = "🥇" if i == 1 else "🥈" if i == 2 else "🥉" if i == 3 else f"{i}."
 
-        lines.append(f"{medal} **{m['name']}** — Điểm phù hợp: **{score}/100**")
+        score_display = max(score, 0)
+        over_budget = budget is not None and price > 0 and price > budget
+        budget_tag = " ⚠️ vượt ngân sách" if over_budget else ""
+
+        lines.append(f"{medal} **{m['name']}** — Điểm phù hợp: **{score_display}/100**{budget_tag}")
         lines.append(f"   Phân khúc: {m['segment']} | Giá: {format_price_vnd(price) if price else 'N/A'}")
 
         reasons = m.get("match_reasons", [])
@@ -169,10 +173,59 @@ def calculate_car_match(
         lines.append(f"   💡 {m.get('reasoning', '')}")
         lines.append("")
 
-    # Summary
-    top = results[0] if results else None
-    if top and top["match_score"] > 0:
-        lines.append(f"👉 **Gợi ý tốt nhất: {top['name']}** (điểm {top['match_score']}/100)")
+    def _in_budget(m: dict) -> bool:
+        return budget is None or m.get("specs", {}).get("price_vnd", 0) <= budget
+
+    def _right_fuel(m: dict) -> bool:
+        return fuel_type is None or fuel_type.lower() in m.get("fuel_type", "").lower()
+
+    # Ưu tiên 1: đúng fuel + trong ngân sách
+    best = next((m for m in results if _in_budget(m) and _right_fuel(m)), None)
+
+    # Ưu tiên 2: đúng fuel nhưng vượt ngân sách
+    if best is None:
+        best = next((m for m in results if _right_fuel(m)), None)
+
+    # Ưu tiên 3: trong ngân sách nhưng sai fuel
+    if best is None:
+        best = next((m for m in results if _in_budget(m)), None)
+
+    # Fallback: cao điểm nhất
+    if best is None:
+        best = results[0] if results else None
+
+    # Cảnh báo khi không có xe đúng fuel trong ngân sách
+    no_match_fuel_budget = (
+        fuel_type is not None
+        and budget is not None
+        and not any(_in_budget(m) and _right_fuel(m) for m in results)
+    )
+    if no_match_fuel_budget:
+        fuel_models = [m for m in results if _right_fuel(m)]
+        if fuel_models:
+            cheapest = min(fuel_models, key=lambda m: m.get("specs", {}).get("price_vnd", 0))
+            cheapest_price = cheapest.get("specs", {}).get("price_vnd", 0)
+            lines.append(
+                f"⚠️ **Lưu ý:** Hiện tại VinFast chưa có xe **{fuel_type}** nào trong ngân sách "
+                f"{format_price_vnd(budget)} của bạn.\n"
+                f"   Xe {fuel_type} rẻ nhất là **{cheapest['name']}** — {format_price_vnd(cheapest_price)} "
+                f"(cao hơn ngân sách ~{round((cheapest_price/budget-1)*100)}%).\n"
+                f"   Bạn có muốn **tăng ngân sách** hoặc **xem xét xe điện** không?"
+            )
+        else:
+            lines.append(f"⚠️ Không có xe **{fuel_type}** nào trong hệ thống. Bạn có muốn xem xe điện không?")
+
+    elif best and best["match_score"] > 0:
+        over = not _in_budget(best)
+        wrong_fuel = not _right_fuel(best)
+        note = ""
+        if over and wrong_fuel:
+            note = " (lưu ý: vượt ngân sách và sai loại nhiên liệu)"
+        elif over:
+            note = " (lưu ý: vượt ngân sách của bạn)"
+        elif wrong_fuel:
+            note = f" (lưu ý: đây là xe {best.get('fuel_type', '')}, không phải {fuel_type})"
+        lines.append(f"👉 **Gợi ý tốt nhất: {best['name']}** (điểm {max(best['match_score'], 0)}/100){note}")
     else:
         lines.append("⚠️ Không đủ thông tin để đánh giá. Bạn có thể cho mình biết thêm về ngân sách hoặc mục đích sử dụng?")
 
