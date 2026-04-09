@@ -165,3 +165,5 @@ cython_debug/
 # VinFast data — keep specs, ignore large 3D models & generated context
 data_vf/models/*.glb
 data_vf/data/context/
+data_vf/models/
+data_vf/data/feedbacks/
