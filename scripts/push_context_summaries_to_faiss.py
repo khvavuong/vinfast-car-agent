@@ -5,13 +5,12 @@ import hashlib
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from qdrant_client import QdrantClient
-from qdrant_client.http import models
-from sentence_transformers import SentenceTransformer
+from langchain_community.vectorstores import FAISS
+from langchain_huggingface import HuggingFaceEmbeddings
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONTEXT_DIR = BASE_DIR / "data_vf" / "data" / "context"
-DEFAULT_COLLECTION = "vinfast_context_summaries"
+DEFAULT_FAISS_DIR = BASE_DIR / "data_vf" / "data" / "faiss_context_index"
 DEFAULT_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
@@ -73,13 +72,12 @@ def chunk_text(text: str, max_chars: int = 900, overlap: int = 120) -> List[str]
     return chunks
 
 
-def build_points(
+def build_records(
     files: List[Path],
-    model: SentenceTransformer,
     chunk_size: int,
     chunk_overlap: int,
-) -> Tuple[List[models.PointStruct], int]:
-    points: List[models.PointStruct] = []
+) -> Tuple[List[Tuple[str, str, Dict[str, str | int]]], int]:
+    records: List[Tuple[str, str, Dict[str, str | int]]] = []
     total_chunks = 0
 
     for file_path in files:
@@ -88,80 +86,37 @@ def build_points(
         if not chunks:
             continue
 
-        vectors = model.encode(chunks, normalize_embeddings=True)
         file_meta = parse_filename_metadata(file_path.name)
 
-        for idx, (chunk, vector) in enumerate(zip(chunks, vectors, strict=False)):
+        for idx, chunk in enumerate(chunks):
             raw_id = f"{file_path.name}:{idx}"
-            point_id = int(hashlib.md5(raw_id.encode("utf-8")).hexdigest()[:16], 16)
-            payload = {
+            doc_id = hashlib.md5(raw_id.encode("utf-8")).hexdigest()
+            metadata: Dict[str, str | int] = {
                 "source": file_path.name,
                 "source_path": str(file_path),
                 "chunk_index": idx,
-                "text": chunk,
                 **file_meta,
             }
-            points.append(
-                models.PointStruct(
-                    id=point_id,
-                    vector=vector.tolist(),
-                    payload=payload,
-                )
-            )
+            records.append((doc_id, chunk, metadata))
             total_chunks += 1
 
-    return points, total_chunks
+    return records, total_chunks
 
 
-def ensure_collection(client: QdrantClient, collection_name: str, vector_size: int) -> None:
-    collections = client.get_collections().collections
-    exists = any(c.name == collection_name for c in collections)
-
-    if not exists:
-        client.create_collection(
-            collection_name=collection_name,
-            vectors_config=models.VectorParams(
-                size=vector_size,
-                distance=models.Distance.COSINE,
-            ),
-        )
+def _get_embeddings(model_name: str) -> HuggingFaceEmbeddings:
+    return HuggingFaceEmbeddings(
+        model_name=model_name,
+        model_kwargs={"device": "cpu"},
+        encode_kwargs={"normalize_embeddings": True},
+    )
 
 
-def filter_existing_points(
-    client: QdrantClient,
-    collection_name: str,
-    points: List[models.PointStruct],
-    batch_size: int,
-) -> Tuple[List[models.PointStruct], int]:
-    existing_ids = set()
-
-    for start in range(0, len(points), batch_size):
-        batch = points[start : start + batch_size]
-        batch_ids = [p.id for p in batch]
-        if not batch_ids:
-            continue
-
-        found_points = client.retrieve(
-            collection_name=collection_name,
-            ids=batch_ids,
-            with_payload=False,
-            with_vectors=False,
-        )
-        for found in found_points:
-            existing_ids.add(found.id)
-
-    new_points = [p for p in points if p.id not in existing_ids]
-    return new_points, len(existing_ids)
-
-
-def ingest_context_to_qdrant(
+def ingest_context_to_faiss(
     context_dir: Path,
-    collection_name: str,
-    qdrant_url: str,
+    faiss_dir: Path,
     model_name: str,
     chunk_size: int,
     chunk_overlap: int,
-    batch_size: int,
 ) -> None:
     if not context_dir.exists():
         raise FileNotFoundError(f"Khong tim thay thu muc context: {context_dir}")
@@ -170,56 +125,66 @@ def ingest_context_to_qdrant(
     if not files:
         raise FileNotFoundError(f"Khong tim thay file .md trong: {context_dir}")
 
-    print(f"Dang tai model embedding: {model_name}")
-    model = SentenceTransformer(model_name)
-    vector_size = model.get_sentence_embedding_dimension()
-
-    print(f"Ket noi Qdrant: {qdrant_url}")
-    client = QdrantClient(url=qdrant_url)
-    ensure_collection(client, collection_name, vector_size)
-
-    points, total_chunks = build_points(
+    records, total_chunks = build_records(
         files=files,
-        model=model,
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
     )
 
-    if not points:
-        print("Khong co du lieu de upsert.")
+    if not records:
+        print("Khong co du lieu de index.")
         return
 
-    points_to_upsert, skipped_count = filter_existing_points(
-        client=client,
-        collection_name=collection_name,
-        points=points,
-        batch_size=batch_size,
-    )
+    print(f"Dang tai model embedding: {model_name}")
+    embeddings = _get_embeddings(model_name)
 
-    if not points_to_upsert:
-        print(
-            f"Tat ca {len(points)} points da ton tai trong collection {collection_name}. Bo qua upsert."
+    if faiss_dir.exists():
+        vectorstore = FAISS.load_local(
+            str(faiss_dir),
+            embeddings,
+            allow_dangerous_deserialization=True,
         )
+        existing_ids = set(vectorstore.docstore._dict.keys())
+    else:
+        vectorstore = None
+        existing_ids = set()
+
+    seen = set()
+    texts: List[str] = []
+    metadatas: List[Dict[str, str | int]] = []
+    ids: List[str] = []
+
+    for doc_id, text, metadata in records:
+        if doc_id in existing_ids or doc_id in seen:
+            continue
+        seen.add(doc_id)
+        ids.append(doc_id)
+        texts.append(text)
+        metadatas.append(metadata)
+
+    skipped_count = len(records) - len(ids)
+    if not ids:
+        print(f"Tat ca {len(records)} chunks da ton tai trong FAISS index. Bo qua add.")
         return
 
     print(
         f"Tim thay {len(files)} file, tao {total_chunks} chunks. "
-        f"Trung ID: {skipped_count}. Dang upsert {len(points_to_upsert)} points vao collection: {collection_name}"
+        f"Trung ID: {skipped_count}. Dang add {len(ids)} chunks vao FAISS index: {faiss_dir}"
     )
 
-    for start in range(0, len(points_to_upsert), batch_size):
-        end = start + batch_size
-        client.upsert(
-            collection_name=collection_name,
-            points=points_to_upsert[start:end],
-        )
+    if vectorstore is None:
+        vectorstore = FAISS.from_texts(texts, embeddings, metadatas=metadatas, ids=ids)
+    else:
+        vectorstore.add_texts(texts=texts, metadatas=metadatas, ids=ids)
 
-    print("Hoan tat ingest context summaries len Qdrant.")
+    faiss_dir.mkdir(parents=True, exist_ok=True)
+    vectorstore.save_local(str(faiss_dir))
+    print("Hoan tat ingest context summaries len FAISS.")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Day context summaries (.md) len Qdrant voi embedding all-MiniLM-L6-v2"
+        description="Day context summaries (.md) len FAISS voi embedding all-MiniLM-L6-v2"
     )
     parser.add_argument(
         "--context-dir",
@@ -228,16 +193,10 @@ def parse_args() -> argparse.Namespace:
         help="Thu muc chua cac file summary markdown",
     )
     parser.add_argument(
-        "--collection",
-        type=str,
-        default=DEFAULT_COLLECTION,
-        help="Ten collection trong Qdrant",
-    )
-    parser.add_argument(
-        "--qdrant-url",
-        type=str,
-        default="http://localhost:6333",
-        help="URL Qdrant",
+        "--faiss-dir",
+        type=Path,
+        default=DEFAULT_FAISS_DIR,
+        help="Thu muc luu FAISS index",
     )
     parser.add_argument(
         "--model",
@@ -257,25 +216,17 @@ def parse_args() -> argparse.Namespace:
         default=120,
         help="So ky tu overlap giua cac chunk",
     )
-    parser.add_argument(
-        "--batch-size",
-        type=int,
-        default=128,
-        help="So point moi lan upsert",
-    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    ingest_context_to_qdrant(
+    ingest_context_to_faiss(
         context_dir=args.context_dir,
-        collection_name=args.collection,
-        qdrant_url=args.qdrant_url,
+        faiss_dir=args.faiss_dir,
         model_name=args.model,
         chunk_size=args.chunk_size,
         chunk_overlap=args.chunk_overlap,
-        batch_size=args.batch_size,
     )
 
 
