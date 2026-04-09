@@ -663,6 +663,14 @@
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     html = html.replace(/`(.+?)`/g, "<code>$1</code>");
     html = html.replace(/\n/g, "<br>");
+    /* Inline contact button – replace marker */
+    html = html.replace(
+      /\[LIÊN HỆ TƯ VẤN VIÊN\]/g,
+      '<a class="vf-contact-btn" href="https://github.com/khvavuong" target="_blank" rel="noopener">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">' +
+      '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
+      "Liên hệ tư vấn viên</a>",
+    );
     return html;
   }
 
@@ -766,8 +774,8 @@
     var friendly =
       {
         get_car_specs: "Tra cứu thông số xe",
-        load_3d_model: "Truy xuất dữ liệu",
-        search_review: "Tìm đánh giá",
+        load_3d_model: "Tải mô hình 3D",
+        calculate_car_match: "Tính toán mức phù hợp",
       }[toolName] || toolName;
     badge.innerHTML = '<div class="vf-tool-spinner"></div>' + friendly;
     contentDiv.insertBefore(badge, contentDiv.querySelector(".vf-msg-bubble"));
@@ -1367,6 +1375,7 @@
     sendBtn.disabled = true;
 
     addUserMessage(val);
+    removeSuggestionChips();
     showTyping();
 
     try
@@ -1423,6 +1432,7 @@
 
     isSending = false;
     sendBtn.disabled = false;
+    showSuggestionChips();
     scrollToBottom();
   }
 
