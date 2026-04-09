@@ -1,4 +1,4 @@
-.PHONY: all format lint test tests test_watch integration_tests docker_tests help extended_tests build-rag
+.PHONY: all format lint test tests test_watch integration_tests docker_tests help extended_tests build-rag push-context-summaries
 
 # Default target executed when no arguments are given to make.
 all: help
@@ -8,6 +8,9 @@ TEST_FILE ?= tests/unit_tests/
 
 build-rag:
 	python build_rag.py
+
+push-context-summaries:
+	python .\scripts\push_context_summaries_to_faiss.py
 
 test:
 	python -m pytest $(TEST_FILE)
@@ -68,4 +71,5 @@ help:
 	@echo 'test TEST_FILE=<test_file>   - run all tests in file'
 	@echo 'test_watch                   - run unit tests in watch mode'
 	@echo 'build-rag                    - pre-build FAISS index for VinFast RAG'
+	@echo 'push-context-summaries       - push context summaries to FAISS index'
 
