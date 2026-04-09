@@ -45,7 +45,7 @@ User → call_model (GPT-4o-mini + System Prompt "Vivi")
 - **Data:** `data_vf/data/vinfast_spec.json` + `vinfast_specs.md` + FAISS index
 - **3D Models:** `data_vf/models/` (vinfast_vf3.glb, vinfast_vf9.glb, vinfast_lux.glb)
 - **Run local:** `langgraph dev --no-reload` hoặc `python run_server.py`
-- **Demo URL:** `http://127.0.0.1:2024/static/chatbot.html`
+- **Demo URL:** `http://127.0.0.1:2024/static/vinfast/vinfast-about.html`
 
 ## Tools & API
 - **Framework:** LangGraph + LangChain

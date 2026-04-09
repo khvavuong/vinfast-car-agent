@@ -6,7 +6,7 @@
   const BOT_AVATAR = "https://cdn-media.vinbase.ai/avatar/20250313024710_4.png";
   const BOT_NAME = "VinFast";
   const USER_PREFIX = "USER";
-  const API_BASE = window.location.origin;
+  const API_BASE = "http://127.0.0.1:8000";
   const GRAPH_NAME = "agent";
 
   const VINFAST_GLB_MAP = {
@@ -1173,7 +1173,7 @@
     var cardId = btn.dataset.fsOpen;
     var filename = btn.dataset.filename;
     var st = cardStates[cardId];
-    var glbUrl = st ? st.glbUrl : API_BASE + "/data_vf/models/" + filename;
+    var glbUrl = st ? st.glbUrl : window.location.origin + "/data_vf/models/" + filename;
     openFullscreen3D(filename, glbUrl);
   });
 
@@ -1200,7 +1200,7 @@
     for (var i = 0; i < glbFiles.length; i++) {
       var filename = glbFiles[i];
       var cardId = "vfglb" + ++glbCardCounter;
-      var glbUrl = API_BASE + "/data_vf/models/" + filename;
+      var glbUrl = window.location.origin + "/data_vf/models/" + filename;
       contentDiv.insertAdjacentHTML(
         "beforeend",
         make3DCardHTML(filename, cardId),
