@@ -119,33 +119,39 @@
 .vf-3d-fs-ctrl.active{background:#4A7BF7;border-color:#4A7BF7;color:#fff}
 
 /* Quick actions */
-.vf-quick-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 12px 4px;background:#f9f9f9}
-.vf-quick-menu{display:flex;align-items:center;gap:8px;max-width:0;opacity:0;overflow:hidden;transform:translateX(18px);pointer-events:none;transition:max-width .38s cubic-bezier(.2,.7,.2,1),opacity .2s ease,transform .38s cubic-bezier(.2,.7,.2,1)}
-.vf-quick-menu.open{max-width:360px;opacity:1;transform:translateX(0);pointer-events:auto}
-.vf-quick-hint{display:inline-flex;align-items:center;min-height:36px;padding:8px 14px;border-radius:18px;border:1px solid #d9dce4;background:#fff;color:#626c7b;font-size:12px;line-height:1.25;max-width:170px}
-.vf-quick-menu-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #d9dce4;background:#fff;color:#2f5fd6;font-size:13px;font-weight:600;border-radius:18px;padding:8px 18px;cursor:pointer;white-space:nowrap;transition:all .2s}
-.vf-quick-menu-btn:hover{background:#eef3ff;border-color:#c9d5f7}
-.vf-quick-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d9dce4;border-radius:999px;background:#fff;cursor:pointer;color:#2f5fd6;font-size:18px;line-height:1;padding:0;transition:all .2s}
-.vf-quick-btn:hover,.vf-quick-btn.active{background:#eef3ff;border-color:#c9d5f7}
+.vf-quick-actions{display:flex;justify-content:flex-end;align-items:center;padding:0 12px 12px;background:#f9f9f9}
+.vf-quick-feed-wrap{display:inline-flex;align-items:stretch;border-radius:24px;border:1px solid #d9dce4;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all .3s}
+.vf-quick-btn{background:none;border:none;color:#2f5fd6;font-size:22px;line-height:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;transition:background .2s;flex-shrink:0}
+.vf-quick-btn:hover{background:#f0f4ff}
+.vf-quick-btn.active{background:#e8efff}
+.vf-quick-menu{display:flex;align-items:center;gap:12px;max-width:0;opacity:0;overflow:hidden;transition:max-width .4s cubic-bezier(.2,.7,.2,1),opacity .3s ease;pointer-events:none}
+.vf-quick-menu.open{max-width:280px;opacity:1;margin-left:4px;pointer-events:auto}
+.vf-quick-hint{font-size:12px;color:#2f5fd6;line-height:1.3;white-space:nowrap;margin-right:2px}
+.vf-quick-menu-btn{background:#fff;border:1px solid #d9dce4;border-radius:18px;color:#2f5fd6;font-size:13px;font-weight:600;padding:6px 16px;cursor:pointer;white-space:nowrap;transition:all .2s;box-shadow:0 2px 6px rgba(47,95,214,.08)}
+.vf-quick-menu-btn:hover{background:#f8faff;border-color:#b5c5ee}
+.vf-quick-menu-btn:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(47,95,214,.1)}
 
 /* Feedback panel */
-.vf-feedback-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(17,17,17,0.45);z-index:10002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease}
+.vf-feedback-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.5);z-index:10002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease}
 .vf-feedback-panel.open{opacity:1;visibility:visible;pointer-events:auto}
-.vf-feedback-card{width:100%;max-width:360px;background:#fff;border-radius:16px;position:relative;padding:16px 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,0.22);transform:translateY(44px);opacity:0;transition:transform .35s cubic-bezier(.16,.84,.24,1),opacity .25s ease}
+.vf-feedback-card{width:100%;background:#fff;border-radius:24px;position:relative;padding:32px 24px 24px;box-shadow:0 18px 40px rgba(0,0,0,0.22);transform:translateY(44px);opacity:0;transition:transform .35s cubic-bezier(.16,.84,.24,1),opacity .25s ease}
 .vf-feedback-panel.open .vf-feedback-card{transform:translateY(0);opacity:1}
-.vf-feedback-close{position:absolute;top:10px;right:12px;border:none;background:none;color:#666;font-size:22px;cursor:pointer;line-height:1}
-.vf-feedback-title{font-size:28px;font-weight:700;color:#3f3f3f;text-align:center;margin:8px 0 6px}
-.vf-feedback-sub{font-size:16px;color:#9aa0aa;text-align:center;margin-bottom:14px}
-.vf-feedback-stars{display:flex;justify-content:center;gap:8px;margin:10px 0 8px}
-.vf-feedback-star{border:none;background:transparent;font-size:44px;line-height:1;color:#d2d2d2;cursor:pointer;transition:transform .12s,color .18s}
-.vf-feedback-star:hover{transform:translateY(-2px)}
+.vf-feedback-close{position:absolute;top:16px;right:18px;border:none;background:none;color:#000;font-size:24px;cursor:pointer;line-height:1;transition:opacity .2s}
+.vf-feedback-close:hover{opacity:.6}
+.vf-feedback-title{font-size:22px;font-weight:700;color:#333;text-align:center;margin:0 0 10px}
+.vf-feedback-sub{font-size:14px;color:#888;text-align:center;margin-bottom:20px}
+.vf-feedback-stars{display:flex;justify-content:center;gap:12px;margin:10px 0 24px}
+.vf-feedback-star{border:none;background:transparent;font-size:46px;line-height:1;color:#cfd4db;cursor:pointer;transition:transform .15s,color .2s}
+.vf-feedback-star:hover{transform:translateY(-3px)}
 .vf-feedback-star.active{color:#f4c430}
-.vf-feedback-text{width:100%;min-height:140px;border:1px solid #dbdde3;border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;outline:none;color:#333}
-.vf-feedback-text:focus{border-color:#4A7BF7;box-shadow:0 0 0 3px rgba(74,123,247,0.13)}
-.vf-feedback-submit{width:100%;margin-top:12px;border:none;border-radius:14px;background:#e8edf8;color:#666;font-size:28px;font-weight:500;padding:8px 16px;cursor:pointer;transition:all .2s}
-.vf-feedback-submit:hover{background:#d8e2f8}
-.vf-feedback-submit:disabled{opacity:.7;cursor:default}
-.vf-feedback-status{min-height:18px;margin-top:8px;text-align:center;font-size:12px;color:#3c67d8}
+.vf-feedback-text{width:100%;min-height:120px;border:1px solid #d9dce4;border-radius:12px;padding:16px;font-size:15px;font-family:inherit;resize:none;outline:none;color:#333;box-sizing:border-box}
+.vf-feedback-text::placeholder{color:#aab2bd}
+.vf-feedback-text:focus{border-color:#4A7BF7;box-shadow:0 0 0 3px rgba(74,123,247,0.1)}
+.vf-feedback-submit{width:100%;margin-top:20px;border:none;border-radius:16px;background:#e9ecef;color:#9aa0aa;font-size:16px;font-weight:600;padding:16px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.vf-feedback-submit:not(:disabled){background:#f0f4ff;color:#4A7BF7}
+.vf-feedback-submit:not(:disabled):hover{background:#e0ebff}
+.vf-feedback-submit:disabled{cursor:default;opacity:0.8}
+.vf-feedback-status{min-height:18px;margin-top:10px;text-align:center;font-size:13px;color:#3c67d8}
 .vf-feedback-status.error{color:#d74444}
 
 /* Input area */
@@ -164,13 +170,13 @@
 /* Responsive */
 @media(max-width:480px){
   .vf-chatbot{width:calc(100vw - 20px);height:calc(100vh - 120px);bottom:80px;right:10px}
-  .vf-quick-actions{padding:0 10px 4px}
-  .vf-quick-menu.open{max-width:300px}
-  .vf-quick-hint{max-width:150px;padding:8px 12px}
-  .vf-quick-menu-btn{padding:8px 14px}
-  .vf-feedback-title{font-size:32px}
-  .vf-feedback-sub{font-size:14px}
-  .vf-feedback-submit{font-size:30px}
+  .vf-quick-actions{padding:0 10px 10px}
+  .vf-quick-menu.open{max-width:270px}
+  .vf-quick-hint{font-size:11px}
+  .vf-quick-menu-btn{padding:5px 12px;font-size:12px}
+  .vf-feedback-title{font-size:20px}
+  .vf-feedback-sub{font-size:13px}
+  .vf-feedback-submit{font-size:15px}
 }
   `;
   document.head.appendChild(style);
@@ -260,10 +266,12 @@
     '<div class="vf-chat-messages" id="vfChatMessages"></div>',
     "<!-- Quick actions -->",
     '<div class="vf-quick-actions">',
-    '  <button class="vf-quick-btn" id="vfQuickToggle" title="Tùy chọn">»</button>',
-    '  <div class="vf-quick-menu" id="vfQuickMenu">',
-    '    <span class="vf-quick-hint">Trải nghiệm của bạn thế nào?</span>',
-    '    <button class="vf-quick-menu-btn" id="vfOpenFeedback" title="Đánh giá">Đánh giá</button>',
+    '  <div class="vf-quick-feed-wrap">',
+    '    <button class="vf-quick-btn" id="vfQuickToggle" title="Tùy chọn">»</button>',
+    '    <div class="vf-quick-menu" id="vfQuickMenu">',
+    '      <span class="vf-quick-hint">Trải nghiệm của bạn<br>thế nào?</span>',
+    '      <button class="vf-quick-menu-btn" id="vfOpenFeedback" title="Đánh giá">Đánh giá</button>',
+    "    </div>",
     "  </div>",
     "</div>",
     "<!-- Feedback panel -->",
@@ -280,7 +288,7 @@
     '      <button class="vf-feedback-star" type="button" data-star="5" title="5 sao">★</button>',
     "    </div>",
     '    <textarea class="vf-feedback-text" id="vfFeedbackText" placeholder="Nhập góp ý..."></textarea>',
-    '    <button class="vf-feedback-submit" id="vfFeedbackSubmit" type="button">Gửi phản hồi</button>',
+    '    <button class="vf-feedback-submit" id="vfFeedbackSubmit" type="button" disabled>Gửi phản hồi</button>',
     '    <p class="vf-feedback-status" id="vfFeedbackStatus"></p>',
     "  </div>",
     "</div>",
@@ -387,6 +395,13 @@
     feedbackStatusEl.classList.toggle("error", !!isError);
   }
 
+  function updateSubmitState()
+  {
+    var hasStars = selectedStars >= 1 && selectedStars <= 5;
+    var hasText = feedbackTextEl.value.trim().length > 0;
+    feedbackSubmitBtn.disabled = !(hasStars && hasText);
+  }
+
   function setSelectedStars(value)
   {
     selectedStars = value;
@@ -396,6 +411,7 @@
       var n = Number(stars[i].dataset.star);
       stars[i].classList.toggle("active", n <= value);
     }
+    updateSubmitState();
   }
 
   function resetFeedbackForm()
@@ -403,6 +419,7 @@
     setSelectedStars(0);
     feedbackTextEl.value = "";
     setFeedbackStatus("", false);
+    updateSubmitState();
   }
 
   function openFeedbackPanel()
@@ -1435,6 +1452,8 @@
     if (!btn) return;
     setSelectedStars(Number(btn.dataset.star));
   });
+
+  feedbackTextEl.addEventListener("input", updateSubmitState);
 
   feedbackSubmitBtn.addEventListener("click", submitFeedback);
 
