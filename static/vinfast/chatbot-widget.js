@@ -122,6 +122,16 @@
 .vf-quick-btn{background:none;border:none;cursor:pointer;color:#4A7BF7;font-size:18px;padding:4px;transition:color .2s}
 .vf-quick-btn:hover{color:#2a5bd7}
 
+/* Suggestion chips */
+.vf-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;max-width:100%}
+.vf-chip{background:#f0f4ff;border:1px solid #d0dcf5;border-radius:16px;padding:5px 12px;font-size:12px;color:#4A7BF7;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:inherit;line-height:1.4}
+.vf-chip:hover{background:#4A7BF7;color:#fff;border-color:#4A7BF7}
+
+/* Contact advisor button (inline in bot message) */
+.vf-contact-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#4A7BF7,#2a5bd7);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;box-shadow:0 2px 8px rgba(74,123,247,0.3);margin-top:8px;text-decoration:none}
+.vf-contact-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(74,123,247,0.4)}
+.vf-contact-btn svg{width:14px;height:14px;flex-shrink:0;vertical-align:middle}
+
 /* Input area */
 .vf-chat-input-area{display:flex;align-items:center;padding:12px 16px;border-top:1px solid #e8e8e8;background:#fff;gap:10px;flex-shrink:0}
 .vf-chat-input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;color:#333;background:transparent;padding:6px 0}
@@ -427,6 +437,14 @@
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     html = html.replace(/`(.+?)`/g, "<code>$1</code>");
     html = html.replace(/\n/g, "<br>");
+    /* Inline contact button – replace marker */
+    html = html.replace(
+      /\[LIÊN HỆ TƯ VẤN VIÊN\]/g,
+      '<a class="vf-contact-btn" href="https://github.com/khvavuong" target="_blank" rel="noopener">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">' +
+        '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
+        "Liên hệ tư vấn viên</a>",
+    );
     return html;
   }
 
@@ -511,6 +529,43 @@
     if (el) el.remove();
   }
 
+  /* ── Suggestion chips after bot response ── */
+  var _SUGGESTION_SETS = [
+    ["So sánh xe khác", "Tính phù hợp cho tôi", "Xem thông số chi tiết"],
+    ["Xe đi đô thị", "Xe gia đình 7 chỗ", "Xe cao cấp"],
+    ["Ưu nhược điểm", "Chi phí vận hành", "Xe điện hay xăng?"],
+  ];
+  var _chipSetIndex = 0;
+
+  function removeSuggestionChips() {
+    var old = messagesEl.querySelectorAll(".vf-suggestions");
+    for (var i = 0; i < old.length; i++) old[i].remove();
+  }
+
+  function showSuggestionChips() {
+    removeSuggestionChips();
+    var chips = _SUGGESTION_SETS[_chipSetIndex % _SUGGESTION_SETS.length];
+    _chipSetIndex++;
+
+    var wrap = document.createElement("div");
+    wrap.className = "vf-suggestions";
+    for (var i = 0; i < chips.length; i++) {
+      (function (label) {
+        var btn = document.createElement("button");
+        btn.className = "vf-chip";
+        btn.textContent = label;
+        btn.addEventListener("click", function () {
+          removeSuggestionChips();
+          inputEl.value = label;
+          sendMessage();
+        });
+        wrap.appendChild(btn);
+      })(chips[i]);
+    }
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+  }
+
   function showToolCallBadge(parentEl, toolName) {
     var contentDiv = parentEl.querySelector(".vf-bot-content");
     if (
@@ -524,8 +579,8 @@
     var friendly =
       {
         get_car_specs: "Tra cứu thông số xe",
-        load_3d_model: "Truy xuất dữ liệu",
-        search_review: "Tìm đánh giá",
+        load_3d_model: "Tải mô hình 3D",
+        calculate_car_match: "Tính toán mức phù hợp",
       }[toolName] || toolName;
     badge.innerHTML = '<div class="vf-tool-spinner"></div>' + friendly;
     contentDiv.insertBefore(badge, contentDiv.querySelector(".vf-msg-bubble"));
@@ -1069,6 +1124,7 @@
     sendBtn.disabled = true;
 
     addUserMessage(val);
+    removeSuggestionChips();
     showTyping();
 
     try {
@@ -1118,6 +1174,7 @@
 
     isSending = false;
     sendBtn.disabled = false;
+    showSuggestionChips();
     scrollToBottom();
   }
 
