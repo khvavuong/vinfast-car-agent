@@ -1,4 +1,5 @@
-(function () {
+(function ()
+{
   "use strict";
 
   const VINFAST_LOGO =
@@ -118,9 +119,34 @@
 .vf-3d-fs-ctrl.active{background:#4A7BF7;border-color:#4A7BF7;color:#fff}
 
 /* Quick actions */
-.vf-quick-actions{display:flex;justify-content:flex-end;padding:0 16px 4px;background:#f9f9f9}
-.vf-quick-btn{background:none;border:none;cursor:pointer;color:#4A7BF7;font-size:18px;padding:4px;transition:color .2s}
-.vf-quick-btn:hover{color:#2a5bd7}
+.vf-quick-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 12px 4px;background:#f9f9f9}
+.vf-quick-menu{display:flex;align-items:center;gap:8px;max-width:0;opacity:0;overflow:hidden;transform:translateX(18px);pointer-events:none;transition:max-width .38s cubic-bezier(.2,.7,.2,1),opacity .2s ease,transform .38s cubic-bezier(.2,.7,.2,1)}
+.vf-quick-menu.open{max-width:360px;opacity:1;transform:translateX(0);pointer-events:auto}
+.vf-quick-hint{display:inline-flex;align-items:center;min-height:36px;padding:8px 14px;border-radius:18px;border:1px solid #d9dce4;background:#fff;color:#626c7b;font-size:12px;line-height:1.25;max-width:170px}
+.vf-quick-menu-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #d9dce4;background:#fff;color:#2f5fd6;font-size:13px;font-weight:600;border-radius:18px;padding:8px 18px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.vf-quick-menu-btn:hover{background:#eef3ff;border-color:#c9d5f7}
+.vf-quick-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d9dce4;border-radius:999px;background:#fff;cursor:pointer;color:#2f5fd6;font-size:18px;line-height:1;padding:0;transition:all .2s}
+.vf-quick-btn:hover,.vf-quick-btn.active{background:#eef3ff;border-color:#c9d5f7}
+
+/* Feedback panel */
+.vf-feedback-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(17,17,17,0.45);z-index:10002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease}
+.vf-feedback-panel.open{opacity:1;visibility:visible;pointer-events:auto}
+.vf-feedback-card{width:100%;max-width:360px;background:#fff;border-radius:16px;position:relative;padding:16px 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,0.22);transform:translateY(44px);opacity:0;transition:transform .35s cubic-bezier(.16,.84,.24,1),opacity .25s ease}
+.vf-feedback-panel.open .vf-feedback-card{transform:translateY(0);opacity:1}
+.vf-feedback-close{position:absolute;top:10px;right:12px;border:none;background:none;color:#666;font-size:22px;cursor:pointer;line-height:1}
+.vf-feedback-title{font-size:28px;font-weight:700;color:#3f3f3f;text-align:center;margin:8px 0 6px}
+.vf-feedback-sub{font-size:16px;color:#9aa0aa;text-align:center;margin-bottom:14px}
+.vf-feedback-stars{display:flex;justify-content:center;gap:8px;margin:10px 0 8px}
+.vf-feedback-star{border:none;background:transparent;font-size:44px;line-height:1;color:#d2d2d2;cursor:pointer;transition:transform .12s,color .18s}
+.vf-feedback-star:hover{transform:translateY(-2px)}
+.vf-feedback-star.active{color:#f4c430}
+.vf-feedback-text{width:100%;min-height:140px;border:1px solid #dbdde3;border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;outline:none;color:#333}
+.vf-feedback-text:focus{border-color:#4A7BF7;box-shadow:0 0 0 3px rgba(74,123,247,0.13)}
+.vf-feedback-submit{width:100%;margin-top:12px;border:none;border-radius:14px;background:#e8edf8;color:#666;font-size:28px;font-weight:500;padding:8px 16px;cursor:pointer;transition:all .2s}
+.vf-feedback-submit:hover{background:#d8e2f8}
+.vf-feedback-submit:disabled{opacity:.7;cursor:default}
+.vf-feedback-status{min-height:18px;margin-top:8px;text-align:center;font-size:12px;color:#3c67d8}
+.vf-feedback-status.error{color:#d74444}
 
 /* Input area */
 .vf-chat-input-area{display:flex;align-items:center;padding:12px 16px;border-top:1px solid #e8e8e8;background:#fff;gap:10px;flex-shrink:0}
@@ -138,6 +164,13 @@
 /* Responsive */
 @media(max-width:480px){
   .vf-chatbot{width:calc(100vw - 20px);height:calc(100vh - 120px);bottom:80px;right:10px}
+  .vf-quick-actions{padding:0 10px 4px}
+  .vf-quick-menu.open{max-width:300px}
+  .vf-quick-hint{max-width:150px;padding:8px 12px}
+  .vf-quick-menu-btn{padding:8px 14px}
+  .vf-feedback-title{font-size:32px}
+  .vf-feedback-sub{font-size:14px}
+  .vf-feedback-submit{font-size:30px}
 }
   `;
   document.head.appendChild(style);
@@ -145,8 +178,10 @@
   /* ================================================================
    *  LOAD THREE.JS + GLTFLoader
    * ================================================================ */
-  function loadThreeJS(cb) {
-    if (window.THREE) {
+  function loadThreeJS(cb)
+  {
+    if (window.THREE)
+    {
       cb();
       return;
     }
@@ -156,12 +191,15 @@
     document.head.appendChild(s);
   }
 
-  function loadGLTFLoader(cb) {
-    if (window.THREE && THREE.GLTFLoader) {
+  function loadGLTFLoader(cb)
+  {
+    if (window.THREE && THREE.GLTFLoader)
+    {
       cb();
       return;
     }
-    loadThreeJS(function () {
+    loadThreeJS(function ()
+    {
       const s = document.createElement("script");
       s.src =
         "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
@@ -175,7 +213,8 @@
    * ================================================================ */
   const overlay = document.createElement("div");
   overlay.className = "vf-chatbot-overlay";
-  overlay.addEventListener("click", function () {
+  overlay.addEventListener("click", function ()
+  {
     toggleChat(false);
   });
   document.body.appendChild(overlay);
@@ -212,8 +251,8 @@
     '<div class="vf-chat-header">',
     '  <div class="vf-chat-header-left">',
     '    <img class="vf-chat-header-logo" src="' +
-      VINFAST_LOGO +
-      '" alt="VinFast" />',
+    VINFAST_LOGO +
+    '" alt="VinFast" />',
     "  </div>",
     '  <button class="vf-chat-minimize" id="vfChatMinimize" title="Thu nhỏ">─</button>',
     "</div>",
@@ -221,7 +260,29 @@
     '<div class="vf-chat-messages" id="vfChatMessages"></div>',
     "<!-- Quick actions -->",
     '<div class="vf-quick-actions">',
-    '  <button class="vf-quick-btn" title="Tùy chọn">«</button>',
+    '  <button class="vf-quick-btn" id="vfQuickToggle" title="Tùy chọn">»</button>',
+    '  <div class="vf-quick-menu" id="vfQuickMenu">',
+    '    <span class="vf-quick-hint">Trải nghiệm của bạn thế nào?</span>',
+    '    <button class="vf-quick-menu-btn" id="vfOpenFeedback" title="Đánh giá">Đánh giá</button>',
+    "  </div>",
+    "</div>",
+    "<!-- Feedback panel -->",
+    '<div class="vf-feedback-panel" id="vfFeedbackPanel">',
+    '  <div class="vf-feedback-card">',
+    '    <button class="vf-feedback-close" id="vfFeedbackClose" title="Đóng">×</button>',
+    '    <h3 class="vf-feedback-title">Đánh giá trải nghiệm</h3>',
+    '    <p class="vf-feedback-sub">Hãy cho biết trải nghiệm của bạn nhé!</p>',
+    '    <div class="vf-feedback-stars" id="vfFeedbackStars">',
+    '      <button class="vf-feedback-star" type="button" data-star="1" title="1 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="2" title="2 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="3" title="3 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="4" title="4 sao">★</button>',
+    '      <button class="vf-feedback-star" type="button" data-star="5" title="5 sao">★</button>',
+    "    </div>",
+    '    <textarea class="vf-feedback-text" id="vfFeedbackText" placeholder="Nhập góp ý..."></textarea>',
+    '    <button class="vf-feedback-submit" id="vfFeedbackSubmit" type="button">Gửi phản hồi</button>',
+    '    <p class="vf-feedback-status" id="vfFeedbackStatus"></p>',
+    "  </div>",
     "</div>",
     "<!-- Input -->",
     '<div class="vf-chat-input-area">',
@@ -243,6 +304,16 @@
   var inputEl = document.getElementById("vfChatInput");
   var sendBtn = document.getElementById("vfChatSend");
   var minimizeBtn = document.getElementById("vfChatMinimize");
+  var quickActionsEl = chatEl.querySelector(".vf-quick-actions");
+  var quickToggleBtn = document.getElementById("vfQuickToggle");
+  var quickMenuEl = document.getElementById("vfQuickMenu");
+  var openFeedbackBtn = document.getElementById("vfOpenFeedback");
+  var feedbackPanelEl = document.getElementById("vfFeedbackPanel");
+  var feedbackCloseBtn = document.getElementById("vfFeedbackClose");
+  var feedbackStarsEl = document.getElementById("vfFeedbackStars");
+  var feedbackTextEl = document.getElementById("vfFeedbackText");
+  var feedbackSubmitBtn = document.getElementById("vfFeedbackSubmit");
+  var feedbackStatusEl = document.getElementById("vfFeedbackStatus");
 
   /* ── STATE ── */
   var userId =
@@ -251,6 +322,8 @@
   var isFirstOpen = true;
   var isSending = false;
   var threadId = null;
+  var selectedStars = 0;
+  var isSubmittingFeedback = false;
 
   /* ── 3D STATE ── */
   var glbCardCounter = 0;
@@ -260,20 +333,30 @@
   /* ================================================================
    *  TOGGLE CHAT
    * ================================================================ */
-  function toggleChat(forceState) {
+  function toggleChat(forceState)
+  {
     isOpen = forceState !== undefined ? forceState : !isOpen;
     chatEl.classList.toggle("open", isOpen);
     overlay.classList.toggle("open", isOpen);
 
-    if (isOpen && isFirstOpen) {
+    if (!isOpen)
+    {
+      toggleQuickMenu(false);
+      closeFeedbackPanel();
+    }
+
+    if (isOpen && isFirstOpen)
+    {
       isFirstOpen = false;
       addBotMessage(
         "Xin chào Quý khách! Vivi rất vui được hỗ trợ Quý khách. Quý khách cần tư vấn về sản phẩm, dịch vụ hay thông tin nào của VinFast ạ? 😊",
       );
     }
 
-    if (isOpen) {
-      setTimeout(function () {
+    if (isOpen)
+    {
+      setTimeout(function ()
+      {
         inputEl.focus();
       }, 100);
     }
@@ -283,14 +366,128 @@
   window.toggleVFChat = toggleChat;
 
   /* ── MINIMIZE ── */
-  minimizeBtn.addEventListener("click", function () {
+  minimizeBtn.addEventListener("click", function ()
+  {
     toggleChat(false);
   });
+
+  function toggleQuickMenu(forceState)
+  {
+    var nextState =
+      forceState !== undefined
+        ? forceState
+        : !quickMenuEl.classList.contains("open");
+    quickMenuEl.classList.toggle("open", nextState);
+    quickToggleBtn.classList.toggle("active", nextState);
+  }
+
+  function setFeedbackStatus(msg, isError)
+  {
+    feedbackStatusEl.textContent = msg || "";
+    feedbackStatusEl.classList.toggle("error", !!isError);
+  }
+
+  function setSelectedStars(value)
+  {
+    selectedStars = value;
+    var stars = feedbackStarsEl.querySelectorAll(".vf-feedback-star");
+    for (var i = 0; i < stars.length; i++)
+    {
+      var n = Number(stars[i].dataset.star);
+      stars[i].classList.toggle("active", n <= value);
+    }
+  }
+
+  function resetFeedbackForm()
+  {
+    setSelectedStars(0);
+    feedbackTextEl.value = "";
+    setFeedbackStatus("", false);
+  }
+
+  function openFeedbackPanel()
+  {
+    feedbackPanelEl.classList.add("open");
+    setFeedbackStatus("", false);
+    setTimeout(function ()
+    {
+      feedbackTextEl.focus();
+    }, 30);
+  }
+
+  function closeFeedbackPanel()
+  {
+    feedbackPanelEl.classList.remove("open");
+    setFeedbackStatus("", false);
+  }
+
+  async function submitFeedback()
+  {
+    if (isSubmittingFeedback) return;
+
+    var uid = userId;
+    var comment = feedbackTextEl.value.trim();
+
+    if (selectedStars < 1 || selectedStars > 5)
+    {
+      setFeedbackStatus("Vui lòng chọn số sao đánh giá.", true);
+      return;
+    }
+    if (!comment)
+    {
+      setFeedbackStatus("Vui lòng nhập phản hồi.", true);
+      feedbackTextEl.focus();
+      return;
+    }
+
+    isSubmittingFeedback = true;
+    feedbackSubmitBtn.disabled = true;
+    setFeedbackStatus("Đang gửi phản hồi...", false);
+
+    try
+    {
+      var res = await fetch(API_BASE + "/feedbacks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: uid,
+          stars: selectedStars,
+          feedback: comment,
+          thread_id: threadId,
+        }),
+      });
+
+      if (!res.ok)
+      {
+        var errMsg = "Gửi phản hồi thất bại (" + res.status + ")";
+        try
+        {
+          var errJson = await res.json();
+          if (errJson && errJson.error) errMsg = errJson.error;
+        } catch (_) { }
+        throw new Error(errMsg);
+      }
+
+      setFeedbackStatus("Đã gửi phản hồi. Cảm ơn bạn!", false);
+      setTimeout(function ()
+      {
+        closeFeedbackPanel();
+        resetFeedbackForm();
+      }, 700);
+    } catch (err)
+    {
+      setFeedbackStatus(err.message || "Không thể gửi phản hồi.", true);
+    }
+
+    isSubmittingFeedback = false;
+    feedbackSubmitBtn.disabled = false;
+  }
 
   /* ================================================================
    *  LANGGRAPH API – Thread + Streaming
    * ================================================================ */
-  async function ensureThread() {
+  async function ensureThread()
+  {
     if (threadId) return threadId;
     var res = await fetch(API_BASE + "/threads", {
       method: "POST",
@@ -304,7 +501,8 @@
     return threadId;
   }
 
-  async function streamRun(userMessage) {
+  async function streamRun(userMessage)
+  {
     var tid = await ensureThread();
     var res = await fetch(API_BASE + "/threads/" + tid + "/runs/stream", {
       method: "POST",
@@ -315,7 +513,8 @@
         stream_mode: "messages",
       }),
     });
-    if (!res.ok) {
+    if (!res.ok)
+    {
       var errText = await res.text();
       throw new Error("Stream lỗi (" + res.status + "): " + errText);
     }
@@ -323,7 +522,8 @@
   }
 
   /* ── PARSE SSE STREAM ── */
-  async function readSSEStream(body, onToken, onToolCall, onDone) {
+  async function readSSEStream(body, onToken, onToolCall, onDone)
+  {
     var reader = body.getReader();
     var decoder = new TextDecoder();
     var buffer = "";
@@ -331,7 +531,8 @@
     var currentEvent = "";
     var seenToolCalls = new Set();
 
-    while (true) {
+    while (true)
+    {
       var chunk = await reader.read();
       if (chunk.done) break;
       buffer += decoder.decode(chunk.value, { stream: true });
@@ -339,9 +540,11 @@
       var lines = buffer.split("\n");
       buffer = lines.pop();
 
-      for (var i = 0; i < lines.length; i++) {
+      for (var i = 0; i < lines.length; i++)
+      {
         var line = lines[i];
-        if (line.startsWith("event:")) {
+        if (line.startsWith("event:"))
+        {
           currentEvent = line.slice(6).trim();
           continue;
         }
@@ -352,26 +555,33 @@
         )
           continue;
 
-        try {
+        try
+        {
           var raw = JSON.parse(line.slice(5).trim());
           var msg = Array.isArray(raw) ? raw[0] : raw;
 
           // AI text content (streaming tokens)
-          if (msg.type === "ai" && msg.content) {
+          if (msg.type === "ai" && msg.content)
+          {
             var text = "";
-            if (typeof msg.content === "string") {
+            if (typeof msg.content === "string")
+            {
               text = msg.content;
-            } else if (Array.isArray(msg.content)) {
+            } else if (Array.isArray(msg.content))
+            {
               text = msg.content
-                .filter(function (c) {
+                .filter(function (c)
+                {
                   return c.type === "text";
                 })
-                .map(function (c) {
+                .map(function (c)
+                {
                   return c.text;
                 })
                 .join("");
             }
-            if (text && text !== fullText) {
+            if (text && text !== fullText)
+            {
               var delta = text.slice(fullText.length);
               fullText = text;
               if (delta) onToken(delta, fullText);
@@ -379,16 +589,19 @@
           }
 
           // Tool calls
-          if (msg.type === "ai" && msg.tool_calls && msg.tool_calls.length) {
-            for (var j = 0; j < msg.tool_calls.length; j++) {
+          if (msg.type === "ai" && msg.tool_calls && msg.tool_calls.length)
+          {
+            for (var j = 0; j < msg.tool_calls.length; j++)
+            {
               var tc = msg.tool_calls[j];
-              if (!seenToolCalls.has(tc.name)) {
+              if (!seenToolCalls.has(tc.name))
+              {
                 seenToolCalls.add(tc.name);
                 onToolCall(tc.name, tc.args);
               }
             }
           }
-        } catch (_) {}
+        } catch (_) { }
       }
     }
     onDone(fullText);
@@ -397,13 +610,16 @@
   /* ================================================================
    *  DETECT VINFAST GLB FILES IN TEXT
    * ================================================================ */
-  function detectVinfastGLB(text) {
+  function detectVinfastGLB(text)
+  {
     var lower = text.toLowerCase();
-    var keys = Object.keys(VINFAST_GLB_MAP).sort(function (a, b) {
+    var keys = Object.keys(VINFAST_GLB_MAP).sort(function (a, b)
+    {
       return b.length - a.length;
     });
     var found = new Set();
-    for (var i = 0; i < keys.length; i++) {
+    for (var i = 0; i < keys.length; i++)
+    {
       if (lower.includes(keys[i])) found.add(VINFAST_GLB_MAP[keys[i]]);
     }
     return Array.from(found);
@@ -412,17 +628,20 @@
   /* ================================================================
    *  UI HELPERS
    * ================================================================ */
-  function scrollToBottom() {
+  function scrollToBottom()
+  {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  function escapeHtml(str) {
+  function escapeHtml(str)
+  {
     var div = document.createElement("div");
     div.textContent = str;
     return div.innerHTML;
   }
 
-  function formatBotText(text) {
+  function formatBotText(text)
+  {
     var html = escapeHtml(text);
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     html = html.replace(/`(.+?)`/g, "<code>$1</code>");
@@ -431,7 +650,8 @@
   }
 
   /* ── Messages ── */
-  function addUserMessage(text) {
+  function addUserMessage(text)
+  {
     var row = document.createElement("div");
     row.className = "vf-msg user";
     row.innerHTML =
@@ -447,7 +667,8 @@
     scrollToBottom();
   }
 
-  function addBotMessage(text) {
+  function addBotMessage(text)
+  {
     var row = document.createElement("div");
     row.className = "vf-msg bot";
     row.innerHTML =
@@ -466,7 +687,8 @@
     scrollToBottom();
   }
 
-  function createBotMsgEl() {
+  function createBotMsgEl()
+  {
     var el = document.createElement("div");
     el.className = "vf-msg bot";
     el.innerHTML =
@@ -485,7 +707,8 @@
     return el;
   }
 
-  function showTyping() {
+  function showTyping()
+  {
     var row = document.createElement("div");
     row.className = "vf-msg bot";
     row.id = "vfTyping";
@@ -506,12 +729,14 @@
     scrollToBottom();
   }
 
-  function removeTyping() {
+  function removeTyping()
+  {
     var el = document.getElementById("vfTyping");
     if (el) el.remove();
   }
 
-  function showToolCallBadge(parentEl, toolName) {
+  function showToolCallBadge(parentEl, toolName)
+  {
     var contentDiv = parentEl.querySelector(".vf-bot-content");
     if (
       !contentDiv ||
@@ -532,7 +757,8 @@
     scrollToBottom();
   }
 
-  function removeToolSpinners(parentEl) {
+  function removeToolSpinners(parentEl)
+  {
     var spinners = parentEl.querySelectorAll(".vf-tool-spinner");
     for (var i = 0; i < spinners.length; i++)
       spinners[i].style.display = "none";
@@ -541,18 +767,23 @@
   /* ================================================================
    *  THREE.JS – Shared helpers
    * ================================================================ */
-  function setupOrbitControls(cv, st) {
-    cv.addEventListener("mousedown", function (e) {
+  function setupOrbitControls(cv, st)
+  {
+    cv.addEventListener("mousedown", function (e)
+    {
       st.isDragging = true;
       st.prevMouse = { x: e.clientX, y: e.clientY };
     });
-    cv.addEventListener("mouseup", function () {
+    cv.addEventListener("mouseup", function ()
+    {
       st.isDragging = false;
     });
-    cv.addEventListener("mouseleave", function () {
+    cv.addEventListener("mouseleave", function ()
+    {
       st.isDragging = false;
     });
-    cv.addEventListener("mousemove", function (e) {
+    cv.addEventListener("mousemove", function (e)
+    {
       if (!st.isDragging) return;
       st.spherical.theta -= (e.clientX - st.prevMouse.x) * 0.007;
       st.spherical.phi = Math.max(
@@ -566,7 +797,8 @@
     });
     cv.addEventListener(
       "wheel",
-      function (e) {
+      function (e)
+      {
         e.preventDefault();
         st.spherical.r = Math.max(
           1,
@@ -579,18 +811,21 @@
     // Touch
     cv.addEventListener(
       "touchstart",
-      function (e) {
+      function (e)
+      {
         st.isDragging = true;
         st.prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       },
       { passive: true },
     );
-    cv.addEventListener("touchend", function () {
+    cv.addEventListener("touchend", function ()
+    {
       st.isDragging = false;
     });
     cv.addEventListener(
       "touchmove",
-      function (e) {
+      function (e)
+      {
         if (!st.isDragging) return;
         var t = e.touches[0];
         st.spherical.theta -= (t.clientX - st.prevMouse.x) * 0.007;
@@ -607,7 +842,8 @@
     );
   }
 
-  function createScene(cv, W, H) {
+  function createScene(cv, W, H)
+  {
     var scene = new THREE.Scene();
     // ── Nền đen sang trọng ──
     scene.background = new THREE.Color(0x0a0a0a);
@@ -691,12 +927,15 @@
     return { scene: scene, camera: camera, renderer: ren };
   }
 
-  function loadGLBIntoScene(st, glbUrl, onSuccess, onError) {
-    loadGLTFLoader(function () {
+  function loadGLBIntoScene(st, glbUrl, onSuccess, onError)
+  {
+    loadGLTFLoader(function ()
+    {
       var ldr = new THREE.GLTFLoader();
       ldr.load(
         glbUrl,
-        function (gltf) {
+        function (gltf)
+        {
           if (st.rootMesh) st.scene.remove(st.rootMesh);
           st.rootMesh = gltf.scene;
           var box = new THREE.Box3().setFromObject(st.rootMesh);
@@ -713,8 +952,10 @@
           st.rootMesh.position.z = -ctr.z;
           st.rootMesh.position.y = -1.2 - box.min.y;
 
-          st.rootMesh.traverse(function (child) {
-            if (child.isMesh) {
+          st.rootMesh.traverse(function (child)
+          {
+            if (child.isMesh)
+            {
               child.castShadow = true;
               child.receiveShadow = true;
             }
@@ -723,7 +964,8 @@
           if (onSuccess) onSuccess();
         },
         undefined,
-        function (err) {
+        function (err)
+        {
           console.error("GLB load error:", err);
           if (onError) onError(err);
         },
@@ -731,8 +973,10 @@
     });
   }
 
-  function startRenderLoop(st) {
-    (function loop() {
+  function startRenderLoop(st)
+  {
+    (function loop()
+    {
       requestAnimationFrame(loop);
       if (st.autoRotate && st.rootMesh) st.rootMesh.rotation.y += 0.006;
       var s = st.spherical;
@@ -747,7 +991,8 @@
   /* ================================================================
    *  THREE.JS – Inline 3D Card in chat
    * ================================================================ */
-  function glbDisplayName(filename) {
+  function glbDisplayName(filename)
+  {
     return filename
       .replace("vinfast_", "VinFast ")
       .replace(".glb", "")
@@ -756,7 +1001,8 @@
       .replace("lux", "Lux");
   }
 
-  function make3DCardHTML(filename, cardId) {
+  function make3DCardHTML(filename, cardId)
+  {
     var name = glbDisplayName(filename);
     return [
       '<div class="vf-model-card" id="card-' + cardId + '">',
@@ -764,10 +1010,10 @@
       '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>',
       '    <span class="vf-model-name">' + escapeHtml(name) + "</span>",
       '    <button class="vf-model-fullscreen-btn" data-fs-open="' +
-        cardId +
-        '" data-filename="' +
-        filename +
-        '" title="Toàn màn hình">',
+      cardId +
+      '" data-filename="' +
+      filename +
+      '" title="Toàn màn hình">',
       '      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
       '        <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>',
       '        <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>',
@@ -779,26 +1025,27 @@
       '    <div class="vf-loader-overlay" id="loader-' + cardId + '">',
       '      <div class="vf-loader-spinner"></div>',
       '      <span class="vf-loader-txt">Đang tải ' +
-        escapeHtml(name) +
-        "…</span>",
+      escapeHtml(name) +
+      "…</span>",
       "    </div>",
       "  </div>",
       '  <div class="vf-model-controls">',
       '    <button class="vf-ctrl-btn active" data-action="rotate" data-card="' +
-        cardId +
-        '">⟳ Tự xoay</button>',
+      cardId +
+      '">⟳ Tự xoay</button>',
       '    <button class="vf-ctrl-btn" data-action="wire" data-card="' +
-        cardId +
-        '">⬡ Wireframe</button>',
+      cardId +
+      '">⬡ Wireframe</button>',
       '    <button class="vf-ctrl-btn" data-action="reset" data-card="' +
-        cardId +
-        '">⌖ Reset</button>',
+      cardId +
+      '">⌖ Reset</button>',
       "  </div>",
       "</div>",
     ].join("\n");
   }
 
-  function initCardThree(cardId, glbUrl) {
+  function initCardThree(cardId, glbUrl)
+  {
     var wrap = document.getElementById("wrap-" + cardId);
     var cv = document.getElementById("cv-" + cardId);
     if (!wrap || !cv) return;
@@ -808,7 +1055,8 @@
     cv.width = W;
     cv.height = H;
 
-    loadThreeJS(function () {
+    loadThreeJS(function ()
+    {
       var created = createScene(cv, W, H);
       var st = {
         scene: created.scene,
@@ -830,13 +1078,16 @@
       loadGLBIntoScene(
         st,
         glbUrl,
-        function () {
+        function ()
+        {
           var lo = document.getElementById("loader-" + cardId);
           if (lo) lo.classList.add("hidden");
         },
-        function () {
+        function ()
+        {
           var lo = document.getElementById("loader-" + cardId);
-          if (lo) {
+          if (lo)
+          {
             lo.querySelector(".vf-loader-txt").textContent = "Lỗi tải model!";
             lo.querySelector(".vf-loader-spinner").style.display = "none";
           }
@@ -846,7 +1097,8 @@
   }
 
   /* ── Inline card control buttons ── */
-  document.addEventListener("click", function (e) {
+  document.addEventListener("click", function (e)
+  {
     var btn = e.target.closest("[data-action]");
     if (!btn) return;
     var action = btn.dataset.action;
@@ -854,17 +1106,21 @@
     var st = cardStates[cid];
     if (!st) return;
 
-    if (action === "rotate") {
+    if (action === "rotate")
+    {
       st.autoRotate = !st.autoRotate;
       btn.classList.toggle("active", st.autoRotate);
-    } else if (action === "wire") {
+    } else if (action === "wire")
+    {
       st.wireframeMode = !st.wireframeMode;
       btn.classList.toggle("active", st.wireframeMode);
       if (st.rootMesh)
-        st.rootMesh.traverse(function (c) {
+        st.rootMesh.traverse(function (c)
+        {
           if (c.isMesh && c.material) c.material.wireframe = st.wireframeMode;
         });
-    } else if (action === "reset") {
+    } else if (action === "reset")
+    {
       st.spherical = { theta: 0.5, phi: 1.1, r: 3.5 };
       if (st.rootMesh) st.rootMesh.rotation.set(0, 0, 0);
       st.autoRotate = true;
@@ -877,7 +1133,8 @@
   /* ================================================================
    *  FULLSCREEN 3D VIEWER
    * ================================================================ */
-  function openFullscreen3D(filename, glbUrl) {
+  function openFullscreen3D(filename, glbUrl)
+  {
     fsModal.classList.add("open");
     document.body.style.overflow = "hidden";
 
@@ -891,12 +1148,14 @@
     cv.height = H;
 
     // Destroy previous fullscreen state
-    if (fsState && fsState.renderer) {
+    if (fsState && fsState.renderer)
+    {
       fsState.renderer.dispose();
       if (fsState.rootMesh) fsState.scene.remove(fsState.rootMesh);
     }
 
-    loadThreeJS(function () {
+    loadThreeJS(function ()
+    {
       var created = createScene(cv, W, H);
       fsState = {
         scene: created.scene,
@@ -916,7 +1175,8 @@
 
       // Reset control button states
       var ctrls = fsModal.querySelectorAll("[data-fs-action]");
-      for (var i = 0; i < ctrls.length; i++) {
+      for (var i = 0; i < ctrls.length; i++)
+      {
         ctrls[i].classList.toggle(
           "active",
           ctrls[i].dataset.fsAction === "rotate",
@@ -925,7 +1185,8 @@
     });
   }
 
-  function closeFullscreen3D() {
+  function closeFullscreen3D()
+  {
     fsModal.classList.remove("open");
     document.body.style.overflow = "";
   }
@@ -933,29 +1194,35 @@
   document
     .getElementById("vfFsClose")
     .addEventListener("click", closeFullscreen3D);
-  document.addEventListener("keydown", function (e) {
+  document.addEventListener("keydown", function (e)
+  {
     if (e.key === "Escape" && fsModal.classList.contains("open"))
       closeFullscreen3D();
   });
 
   // Fullscreen control buttons
-  fsModal.addEventListener("click", function (e) {
+  fsModal.addEventListener("click", function (e)
+  {
     var btn = e.target.closest("[data-fs-action]");
     if (!btn || !fsState) return;
     var action = btn.dataset.fsAction;
 
-    if (action === "rotate") {
+    if (action === "rotate")
+    {
       fsState.autoRotate = !fsState.autoRotate;
       btn.classList.toggle("active", fsState.autoRotate);
-    } else if (action === "wire") {
+    } else if (action === "wire")
+    {
       fsState.wireframeMode = !fsState.wireframeMode;
       btn.classList.toggle("active", fsState.wireframeMode);
       if (fsState.rootMesh)
-        fsState.rootMesh.traverse(function (c) {
+        fsState.rootMesh.traverse(function (c)
+        {
           if (c.isMesh && c.material)
             c.material.wireframe = fsState.wireframeMode;
         });
-    } else if (action === "reset") {
+    } else if (action === "reset")
+    {
       fsState.spherical = { theta: 0.5, phi: 1.1, r: 3.5 };
       if (fsState.rootMesh) fsState.rootMesh.rotation.set(0, 0, 0);
       fsState.autoRotate = true;
@@ -966,7 +1233,8 @@
   });
 
   // Open fullscreen from card button
-  document.addEventListener("click", function (e) {
+  document.addEventListener("click", function (e)
+  {
     var btn = e.target.closest("[data-fs-open]");
     if (!btn) return;
     var cardId = btn.dataset.fsOpen;
@@ -977,7 +1245,8 @@
   });
 
   // Resize handler for fullscreen
-  window.addEventListener("resize", function () {
+  window.addEventListener("resize", function ()
+  {
     if (!fsState || !fsModal.classList.contains("open")) return;
     var wrap = document.getElementById("vfFsCanvasWrap");
     var cv = document.getElementById("vfFsCanvas");
@@ -993,10 +1262,12 @@
   /* ================================================================
    *  APPEND 3D CARDS TO BOT MESSAGE
    * ================================================================ */
-  function append3DCards(parentEl, glbFiles) {
+  function append3DCards(parentEl, glbFiles)
+  {
     var contentDiv = parentEl.querySelector(".vf-bot-content");
     if (!contentDiv) return;
-    for (var i = 0; i < glbFiles.length; i++) {
+    for (var i = 0; i < glbFiles.length; i++)
+    {
       var filename = glbFiles[i];
       var cardId = "vfglb" + ++glbCardCounter;
       var glbUrl = API_BASE + "/data_vf/models/" + filename;
@@ -1004,8 +1275,10 @@
         "beforeend",
         make3DCardHTML(filename, cardId),
       );
-      (function (cid, url) {
-        requestAnimationFrame(function () {
+      (function (cid, url)
+      {
+        requestAnimationFrame(function ()
+        {
           initCardThree(cid, url);
           scrollToBottom();
         });
@@ -1017,21 +1290,25 @@
   /* ================================================================
    *  FALLBACK: fetch final answer from thread state
    * ================================================================ */
-  async function fetchFinalAnswer(botEl, bubble) {
-    try {
+  async function fetchFinalAnswer(botEl, bubble)
+  {
+    try
+    {
       var res = await fetch(API_BASE + "/threads/" + threadId + "/state");
       if (!res.ok) return;
       var data = await res.json();
       var msgs =
         data.values && data.values.messages ? data.values.messages : [];
       var lastAI = null;
-      for (var i = msgs.length - 1; i >= 0; i--) {
+      for (var i = msgs.length - 1; i >= 0; i--)
+      {
         var m = msgs[i];
         if (
           m.type === "ai" &&
           m.content &&
           (!m.tool_calls || m.tool_calls.length === 0)
-        ) {
+        )
+        {
           lastAI = m;
           break;
         }
@@ -1042,26 +1319,30 @@
           ? lastAI.content
           : Array.isArray(lastAI.content)
             ? lastAI.content
-                .filter(function (c) {
-                  return c.type === "text";
-                })
-                .map(function (c) {
-                  return c.text;
-                })
-                .join("")
+              .filter(function (c)
+              {
+                return c.type === "text";
+              })
+              .map(function (c)
+              {
+                return c.text;
+              })
+              .join("")
             : "";
-      if (text) {
+      if (text)
+      {
         bubble.innerHTML = formatBotText(text);
         var glbFiles = detectVinfastGLB(text);
         if (glbFiles.length > 0) append3DCards(botEl, glbFiles);
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   /* ================================================================
    *  SEND MESSAGE – main flow (LangGraph streaming)
    * ================================================================ */
-  async function sendMessage() {
+  async function sendMessage()
+  {
     var val = inputEl.value.trim();
     if (!val || isSending) return;
     inputEl.value = "";
@@ -1071,7 +1352,8 @@
     addUserMessage(val);
     showTyping();
 
-    try {
+    try
+    {
       var body = await streamRun(val);
       removeTyping();
 
@@ -1082,20 +1364,24 @@
       await readSSEStream(
         body,
         // onToken – streaming text
-        function (delta, fullText) {
+        function (delta, fullText)
+        {
           receivedText = true;
           bubble.innerHTML = formatBotText(fullText);
           scrollToBottom();
         },
         // onToolCall – show badge
-        function (toolName) {
+        function (toolName)
+        {
           showToolCallBadge(botEl, toolName);
         },
         // onDone
-        async function (fullText) {
+        async function (fullText)
+        {
           removeToolSpinners(botEl);
           // Auto-detect 3D models in final text
-          if (fullText) {
+          if (fullText)
+          {
             var glbFiles = detectVinfastGLB(fullText);
             if (glbFiles.length > 0) append3DCards(botEl, glbFiles);
           }
@@ -1103,10 +1389,12 @@
       );
 
       // Fallback: if stream didn't produce AI text, fetch from thread state
-      if (!receivedText || !bubble.textContent.trim()) {
+      if (!receivedText || !bubble.textContent.trim())
+      {
         await fetchFinalAnswer(botEl, bubble);
       }
-    } catch (err) {
+    } catch (err)
+    {
       console.error("Chat error:", err);
       removeTyping();
       var errEl = createBotMsgEl();
@@ -1122,9 +1410,56 @@
   }
 
   /* ── EVENT LISTENERS ── */
+  quickToggleBtn.addEventListener("click", function (e)
+  {
+    e.stopPropagation();
+    toggleQuickMenu();
+  });
+
+  openFeedbackBtn.addEventListener("click", function ()
+  {
+    toggleQuickMenu(false);
+    openFeedbackPanel();
+  });
+
+  feedbackCloseBtn.addEventListener("click", closeFeedbackPanel);
+
+  feedbackPanelEl.addEventListener("click", function (e)
+  {
+    if (e.target === feedbackPanelEl) closeFeedbackPanel();
+  });
+
+  feedbackStarsEl.addEventListener("click", function (e)
+  {
+    var btn = e.target.closest("[data-star]");
+    if (!btn) return;
+    setSelectedStars(Number(btn.dataset.star));
+  });
+
+  feedbackSubmitBtn.addEventListener("click", submitFeedback);
+
+  feedbackTextEl.addEventListener("keydown", function (e)
+  {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter")
+    {
+      e.preventDefault();
+      submitFeedback();
+    }
+  });
+
+  document.addEventListener("click", function (e)
+  {
+    if (!quickActionsEl.contains(e.target))
+    {
+      toggleQuickMenu(false);
+    }
+  });
+
   sendBtn.addEventListener("click", sendMessage);
-  inputEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) {
+  inputEl.addEventListener("keydown", function (e)
+  {
+    if (e.key === "Enter" && !e.shiftKey)
+    {
       e.preventDefault();
       sendMessage();
     }
