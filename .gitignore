@@ -167,3 +167,4 @@ data_vf/models/*.glb
 data_vf/data/context/
 data_vf/models/
 data_vf/data/feedbacks/
+data_vf/*
